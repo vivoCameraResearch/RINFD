@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No Critic, Real Data: Reference-Informed Few-Step Diffusion Distillation</title>
+  <meta name="description" content="Project page for RINFD (Reference-Informed Non-adversarial Few-step Distillation): critic-free dual-scope real-data supervision combining matched-guidance zero-DC bridge restoration (T2D), frequency-sensitive sliced Wasserstein distillation (FD-SWD), and function-space LoRA tail merging for 4-step text-to-image generation.">
+  <meta name="keywords" content="Few-Step Distillation, Diffusion Models, Flow Matching, Non-Adversarial Training, Critic-Free, RINFD, T2D, FD-SWD, SDXL, SD3.5 Large, FLUX.1-dev">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:title" content="No Critic, Real Data: Reference-Informed Few-Step Diffusion Distillation">
+  <meta property="og:description" content="RINFD supervises 4-step diffusion and flow students across two complementary critic-free real-data scopes: instance-level paired bridge restoration (T2D) and distribution-level frequency-band alignment (FD-SWD), with zero inference overhead.">
+  <meta property="og:image" content="static/images/fig1_overview.png">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+
+  <!-- Google Fonts (matches ProbeGen / Academic Project Page Template) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for crisp equation rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+
+  <link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+
+  <!-- ==================== 1. HERO HEADER ==================== -->
+  <header class="hero-header">
+    <div class="container">
+      <h1 class="publication-title">
+        No Critic, Real Data: Reference-Informed<br>Few-Step Diffusion Distillation
+      </h1>
+
+      <!-- TODO: 如需添加作者个人主页或 Google Scholar 链接，替换下方 href="#BibTeX" 即可 -->
+      <div class="publication-authors">
+        <span class="author-block">
+          <a href="#BibTeX">Yiwei Xie</a><sup>1</sup>,
+        </span>
+        <span class="author-block">
+          <a href="#BibTeX">Bahetiyaer Bare</a><sup>2</sup>,
+        </span>
+        <span class="author-block">
+          <a href="#BibTeX">Wansen Feng</a><sup>2</sup>
+        </span>
+      </div>
+
+      <div class="publication-affiliations">
+        <span class="affiliation-block"><sup>1</sup>Huazhong University of Science and Technology</span>
+        <span class="affiliation-block"><sup>2</sup>Vivo</span>
+      </div>
+
+      <!-- TODO: 后续公开 PDF / arXiv / GitHub / HuggingFace 时，将对应 href 替换为真实链接，并删掉 <span class="badge-soon">Soon</span> -->
+      <div class="publication-links">
+        <a href="#abstract" class="link-btn" title="Read Paper Summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Paper</span>
+          <span class="badge-soon">Soon</span>
+        </a>
+
+        <a href="#BibTeX" class="link-btn" title="arXiv Preprint">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.42 4.35 12.97 11l6.13 8.12c.25.35.03.88-.42.88h-1.83c-.33 0-.65-.16-.85-.43l-4.63-6.27-4.88 6.27c-.2.27-.52.43-.85.43H3.9c-.46 0-.68-.54-.41-.89L9.82 11 4.29 4.35C4.01 4 4.25 3.5 4.7 3.5h1.82c.33 0 .64.15.84.42l4.23 5.51 4.38-5.51c.2-.27.52-.42.85-.42h1.19c.45 0 .69.51.41.85z"/></svg>
+          <span>arXiv</span>
+          <span class="badge-soon">Soon</span>
+        </a>
+
+        <a href="#method" class="link-btn" title="Source Code">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>Code</span>
+          <span class="badge-soon">Soon</span>
+        </a>
+
+        <a href="#results" class="link-btn" title="4-Step Checkpoints">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Models</span>
+          <span class="badge-soon">Soon</span>
+        </a>
+
+        <a href="#BibTeX" class="link-btn" title="Jump to BibTeX">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. TEASER / FRAMEWORK OVERVIEW ==================== -->
+  <section class="teaser-section">
+    <div class="container">
+      <div class="teaser-card">
+        <img
+          src="static/images/fig1_overview.png"
+          alt="Overview of RINFD Framework"
+          class="teaser-img"
+          data-zoomable
+        >
+        <p class="teaser-caption">
+          <strong>Reference-Informed Non-adversarial Few-step Distillation (RINFD)</strong> grounds 4-step student clean predictions \(\boldsymbol{z}_0^G\) in real observations across two complementary scopes without an adversarial critic: <strong>(a) Paired Bridge Restoration (T2D)</strong> learns zero-DC remaining displacements \((1-a)\widetilde{\boldsymbol{\Delta}}\) under matched conditional guidance (\(w_0=1\)), <strong>(b) Dual-Scope Student Distillation</strong> transfers detached instance-level corrections alongside online generator tracking, and <strong>(c) Endpoint Statistics (FD-SWD)</strong> aligns multi-scale low-, mid-, and high-frequency patch marginals, consolidated via post-burn-in function-space LoRA tail merging with <em>zero</em> inference overhead.
+        </p>
+        <div class="highlight-pills">
+          <span class="highlight-pill"><strong>4 NFE</strong> &middot; Zero Inference Overhead</span>
+          <span class="highlight-pill"><strong>Critic-Free</strong> Dual-Scope Real-Data Supervision</span>
+          <span class="highlight-pill"><strong>Best Avg. Rank</strong> on SDXL (2.17) &amp; FLUX.1-dev (2.33)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ABSTRACT ==================== -->
+  <section id="abstract" class="section-block is-light">
+    <div class="container">
+      <h2 class="section-title">Abstract</h2>
+      <p class="abstract-text">
+        Few-step distillation accelerates diffusion and flow sampling, yet teacher matching alone inherits systematic teacher bias, whereas real-data adversarial critics introduce minimax instability. Non-adversarial statistical matching avoids discriminators by comparing unpaired feature marginals, but cannot restore prompt-paired conditional errors. We introduce <strong>Reference-Informed Non-adversarial Few-step Distillation (RINFD)</strong>, a critic-free framework that supervises student clean predictions across two complementary real-data scopes. At the instance level, <strong>Teacher-to-Data restoration (T2D)</strong> pairs real latents with matched-guidance teacher reconstructions and regresses remaining zero-mean structural residuals along noisy bridge queries to correct conditional bias without overshoot. At the distribution level, <strong>Frequency-sensitive Sliced Wasserstein Distillation (FD-SWD)</strong> aligns multi-scale frequency-band patch marginals to anchor global color balance and fine texture statistics left unconstrained by T2D. Experiments demonstrate that RINFD achieves leading four-step performance across <strong>SDXL</strong>, <strong>SD3.5 Large</strong>, and <strong>FLUX.1-dev</strong>, especially in human preference and compositional fidelity.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== 4. QUALITATIVE GALLERY CAROUSEL ==================== -->
+  <section class="section-block">
+    <div class="container is-wide">
+      <h2 class="section-title">Qualitative Four-Step Generation</h2>
+      <p class="section-lead">
+        Visual comparisons at <strong>4 NFE</strong> across diffusion (SDXL) and flow-matching (SD3.5 Large, FLUX.1-dev) backbones using shared prompts and random seeds.
+      </p>
+
+      <div class="carousel-wrapper" data-carousel data-autoplay="6000">
+        <button type="button" class="carousel-nav prev" aria-label="Previous slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <div class="carousel-viewport">
+          <div class="carousel-track">
+            <!-- Slide 1: Flow Backbones Main Qualitative -->
+            <div class="carousel-slide">
+              <img src="static/images/fig2_flow_qualitative.png" alt="4-NFE qualitative comparison on SD3.5 Large and FLUX.1-dev" data-zoomable>
+              <div class="carousel-caption">
+                <span class="slide-tag">SD3.5 Large &amp; FLUX.1-dev</span>
+                Four-NFE qualitative comparisons against full-step teachers, SwD, and SenseFlow across prompt adherence, global composition, color rendition, and local texture.
+              </div>
+            </div>
+
+            <!-- Slide 2: SDXL Qualitative Comparison -->
+            <div class="carousel-slide">
+              <img src="static/images/fig6_sdxl_qualitative.png" alt="4-NFE qualitative comparison on SDXL" data-zoomable loading="lazy">
+              <div class="carousel-caption">
+                <span class="slide-tag">Stable Diffusion XL</span>
+                Four-NFE qualitative comparisons with the 80-step SDXL teacher, DMD2, SwD, and SenseFlow under shared prompts and seeds per row.
+              </div>
+            </div>
+
+            <!-- Slide 3: Additional Flow Backbone Examples -->
+            <div class="carousel-slide">
+              <img src="static/images/fig7_flow_extra_qualitative.png" alt="Additional 4-NFE qualitative results on SD3.5 Large and FLUX.1-dev" data-zoomable loading="lazy">
+              <div class="carousel-caption">
+                <span class="slide-tag">Additional Flow Comparisons</span>
+                Extended four-NFE qualitative comparisons with the full-step teachers, SwD, and SenseFlow on SD3.5 Large and FLUX.1-dev.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="carousel-nav next" aria-label="Next slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <div class="carousel-dots"></div>
+        <div class="zoom-hint">Click any figure to inspect at full resolution &middot; Use arrows or dots to switch slides</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. METHOD OVERVIEW ==================== -->
+  <section id="method" class="section-block is-compact">
+    <div class="container">
+      <h2 class="section-title">Method: Dual-Scope Non-Adversarial Real-Data Grounding</h2>
+      <p class="section-lead">
+        Built upon teacher-guided DMD and Intra-Segment Guidance (ISG) without an adversarial critic, RINFD supervises the student clean endpoint \(\boldsymbol{z}_0^G\) through two causally complementary real-data scopes.
+      </p>
+
+      <div class="method-grid">
+        <!-- Card 1: T2D -->
+        <div class="method-card">
+          <h3>
+            <span class="method-badge">Scope 1 &middot; Instance Level</span>
+            Paired Bridge Restoration (T2D)
+          </h3>
+          <p>
+            To isolate intrinsic teacher error without CFG entanglement, the frozen teacher reconstructs noised real latents under matched base conditional guidance (\(w_0=1\)): \(\boldsymbol{z}_T = D_T^1(\boldsymbol{y}_s^r, s, c)\). Subtracting per-channel spatial means gives \(\widetilde{\boldsymbol{\Delta}} = \operatorname{ZeroDC}(\boldsymbol{z}_r - \boldsymbol{z}_T)\), keeping instance restoration orthogonal to global color balance.
+          </p>
+          <p>
+            Along noisy bridge interpolations \(\boldsymbol{z}_a = (1-a)\boldsymbol{z}_T + a\boldsymbol{z}_r\), a LoRA adapter \(D_R^1\) regresses the <strong>remaining displacement</strong> \(\boldsymbol{\Delta}_{\mathrm{rem}}(a) = (1-a)\widetilde{\boldsymbol{\Delta}}\) under clamped-SNR weighting \(\omega(t)=\operatorname{clip}(\mathrm{SNR}(t), 0.2, 5.0)\):
+          </p>
+          <div class="equation-box">
+            $$\begin{aligned}r_\psi(\boldsymbol{y}_t, t, c) &= \operatorname{ZeroDC}\!\big(D_R^1(\boldsymbol{y}_t, t, c) \\ &\qquad\quad - \operatorname{sg}(D_T^1(\boldsymbol{y}_t, t, c))\big),\\ r^*(\boldsymbol{y}_t, t, c) &= \mathbb{E}\!\big[(1-a)\widetilde{\boldsymbol{\Delta}} \;\big|\; \boldsymbol{y}_t, t, c\big]\end{aligned}$$
+          </div>
+          <p style="margin-bottom:0;">
+            Vanishing at \(a=1\) prevents manifold overshoot. During distillation, detached transfer \(\boldsymbol{h} = \gamma(t_k)\,r_\psi(\overline{\boldsymbol{y}}_t^G, t, c)\) (scaled by clean-signal ratio \(\phi(t_k)/\bar{\phi}\) with relative RMS trust clipping) updates \(\boldsymbol{z}_0^G\) via \(\mathcal{L}_{\mathrm{T2D}} = \|\boldsymbol{z}_0^G - \operatorname{sg}(\boldsymbol{z}_0^G + \boldsymbol{h})\|_2^2\).
+          </p>
+        </div>
+
+        <!-- Card 2: FD-SWD -->
+        <div class="method-card">
+          <h3>
+            <span class="method-badge is-teal">Scope 2 &middot; Distribution Level</span>
+            Frequency-Sensitive SWD (FD-SWD)
+          </h3>
+          <p>
+            FD-SWD anchors precisely the two statistical degrees of freedom omitted by T2D: global color and luminance removed by \(\operatorname{ZeroDC}\), and fine aleatoric high-frequency texture variance smoothed by conditional-mean \(L_2\) regression.
+          </p>
+          <p>
+            For each non-overlapping patch \(p\) at scale \(s \in \{8, 4\}\) with channel-wise spatial mean \(\mu(p)\) and centered variation \(\widetilde{p} = p - \mu(p)\), three frequency-sensitive descriptors separate low-, mid-, and high-frequency structure:
+          </p>
+          <div class="equation-box">
+            $$\begin{aligned}\phi_s^L(p) &= \mu(p),\quad \phi_s^H(p) = \operatorname{vec}(\widetilde{p}),\\ \phi_s^M(p) &= \operatorname{vec}\!\big(\operatorname{AvgPool}_2(\widetilde{p})\big)\end{aligned}$$
+          </div>
+          <p style="margin-bottom:0;">
+            Each band is projected onto 1,024 shared random unit directions and matched between \(\boldsymbol{z}_0^G\) and \(\boldsymbol{z}_r\) via 1D Sliced Wasserstein Distance with weights \((0.5, 0.7, 1.0)\), preventing low-frequency color shifts from drowning out sharp texture gradients.
+          </p>
+        </div>
+
+        <!-- Card 3: Unified Objective & Function-Space LoRA Tail Merging -->
+        <div class="method-card is-full">
+          <h3>
+            <span class="method-badge is-blue">Optimization &amp; Ergodic Consolidation</span>
+            Joint Objective &amp; Function-Space LoRA Tail Merging
+          </h3>
+          <p>
+            All signals supervise the student clean endpoint alongside online generator-field tracking \(R_g\), and post-burn-in checkpoints \(\{t_k\}_{k=1}^K \subset [B/3, B]\) are averaged directly in function space to eliminate bilinear factor-averaging bias:
+          </p>
+          <div class="equation-box">
+            $$\begin{aligned}\mathcal{L}_G &= \lambda_D \mathcal{L}_{\mathrm{DMD}} + \lambda_I \mathcal{L}_{\mathrm{ISG}} + \lambda_T \mathcal{L}_{\mathrm{T2D}} + \lambda_S \mathcal{L}_{\mathrm{FD\text{-}SWD}},\\ \overline{\boldsymbol{W}} &= \boldsymbol{W}_0 + \frac{1}{K}\sum_{k=1}^K \frac{\alpha_{\mathrm{LoRA}}}{r}\,\boldsymbol{B}_k \boldsymbol{A}_k\end{aligned}$$
+          </div>
+          <p style="margin-bottom:0;">
+            Every auxiliary branch (\(R_g\), \(R_r\), and FD-SWD projections) is strictly training-only. Merging yields a single 4-NFE student checkpoint \(G_{\bar{\theta}}\) with zero extra parameters and zero inference latency.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. QUANTITATIVE BENCHMARKS ==================== -->
+  <section id="results" class="section-block is-light">
+    <div class="container is-wide">
+      <h2 class="section-title">Quantitative Four-Step Benchmarks</h2>
+      <p class="section-lead">
+        Evaluation on <strong>COCO-5K</strong> (CLIP, HPSv2, PickScore, ImageReward, Color Fidelity Metric CFM) and <strong>GenEval</strong> compositional benchmark across three text-to-image backbones.
+      </p>
+
+      <!-- Backbone Switcher Tabs -->
+      <div class="tabs-bar" data-tabs="main-benchmark-panels">
+        <button type="button" class="tab-btn is-active" data-target="panel-all">All Backbones</button>
+        <button type="button" class="tab-btn" data-target="panel-flux">FLUX.1-dev</button>
+        <button type="button" class="tab-btn" data-target="panel-sd35">SD 3.5 Large</button>
+        <button type="button" class="tab-btn" data-target="panel-sdxl">Stable Diffusion XL</button>
+        <button type="button" class="tab-btn" data-target="panel-geneval">GenEval Breakdown</button>
+      </div>
+
+      <div id="main-benchmark-panels">
+        <!-- Panel 1: Complete Table 1 -->
+        <div id="panel-all" class="tab-panel is-active">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>NFE &darr;</th>
+                    <th>CLIP &uarr;</th>
+                    <th>HPSv2 &uarr;</th>
+                    <th>PickScore &uarr;</th>
+                    <th>ImageReward &uarr;</th>
+                    <th>CFM &uarr;</th>
+                    <th>GenEval &uarr;</th>
+                    <th>Avg. Rank &darr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="group-header"><td colspan="9">Stable Diffusion XL</td></tr>
+                  <tr class="is-teacher"><td>SDXL (Teacher)</td><td>80</td><td>0.3398</td><td>0.2822</td><td>21.10</td><td>0.2858</td><td>13.03</td><td>0.5362</td><td>&ndash;</td></tr>
+                  <tr><td>LCM-SDXL</td><td>4</td><td>0.3308</td><td>0.2730</td><td>20.84</td><td>0.1052</td><td class="best-val">13.23</td><td>0.5002</td><td>6.17</td></tr>
+                  <tr><td>Flash-SDXL</td><td>4</td><td>0.3236</td><td>0.2724</td><td>20.86</td><td>0.0856</td><td>13.08</td><td>0.4702</td><td>7.17</td></tr>
+                  <tr><td>SDXL-Lightning</td><td>4</td><td>0.3314</td><td>0.2818</td><td>21.31</td><td>0.2284</td><td>12.91</td><td>0.5328</td><td>5.50</td></tr>
+                  <tr><td>Hyper-SDXL</td><td>4</td><td>0.3353</td><td class="second-val">0.2888</td><td>21.32</td><td>0.4367</td><td>12.72</td><td>0.5354</td><td>4.17</td></tr>
+                  <tr><td>DMD2-SDXL</td><td>4</td><td class="best-val">0.3412</td><td>0.2849</td><td>21.24</td><td>0.4533</td><td>12.34</td><td class="best-val">0.5839</td><td>3.50</td></tr>
+                  <tr><td>SwD-SDXL</td><td>4</td><td class="second-val">0.3398</td><td>0.2824</td><td class="second-val">21.41</td><td class="second-val">0.6116</td><td class="second-val">13.12</td><td>0.5650</td><td class="second-val">2.67</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td>0.3394</td><td>0.2848</td><td>21.23</td><td>0.1741</td><td>12.94</td><td>0.5463</td><td>4.67</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td>0.3334</td><td class="best-val">0.2924</td><td class="best-val">21.71</td><td class="best-val">0.6568</td><td>13.11</td><td class="second-val">0.5830</td><td class="best-val">2.17</td></tr>
+
+                  <tr class="group-header"><td colspan="9">Stable Diffusion 3.5 Large</td></tr>
+                  <tr class="is-teacher"><td>SD 3.5 Large (Teacher)</td><td>80</td><td>0.3334</td><td>0.2901</td><td>21.71</td><td>0.9408</td><td>13.13</td><td>0.7069</td><td>&ndash;</td></tr>
+                  <tr><td>SD 3.5 Turbo</td><td>4</td><td>0.3284</td><td>0.2826</td><td>21.57</td><td>0.7748</td><td class="second-val">13.14</td><td>0.6845</td><td>3.67</td></tr>
+                  <tr><td>SwD-SD 3.5</td><td>4</td><td class="best-val">0.3348</td><td class="second-val">0.2911</td><td class="best-val">21.78</td><td class="best-val">1.0235</td><td>13.06</td><td class="second-val">0.7215</td><td class="best-val">1.67</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td class="second-val">0.3329</td><td class="best-val">0.2927</td><td>21.69</td><td>0.9671</td><td>12.86</td><td>0.6988</td><td>2.67</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td>0.3318</td><td>0.2900</td><td class="second-val">21.73</td><td class="second-val">0.9951</td><td class="best-val">13.16</td><td class="best-val">0.7336</td><td class="second-val">2.00</td></tr>
+
+                  <tr class="group-header"><td colspan="9">FLUX.1-dev</td></tr>
+                  <tr class="is-teacher"><td>FLUX.1-dev (Teacher)</td><td>50</td><td>0.3264</td><td>0.2937</td><td>22.02</td><td>0.9245</td><td>12.90</td><td>0.6658</td><td>&ndash;</td></tr>
+                  <tr><td>FLUX.1-schnell</td><td>4</td><td class="best-val">0.3328</td><td>0.2886</td><td>21.39</td><td>0.6952</td><td>12.83</td><td>0.6436</td><td>4.33</td></tr>
+                  <tr><td>Hyper-FLUX</td><td>4</td><td>0.3262</td><td>0.2886</td><td>21.95</td><td class="second-val">0.9240</td><td>12.92</td><td>0.6699</td><td>3.50</td></tr>
+                  <tr><td>FLUX-Turbo-Alpha</td><td>4</td><td>0.3264</td><td>0.2843</td><td>21.85</td><td>0.8553</td><td class="best-val">13.08</td><td>0.6162</td><td>4.67</td></tr>
+                  <tr><td>SwD-FLUX</td><td>4</td><td>0.3275</td><td class="best-val">0.2940</td><td class="second-val">21.96</td><td>0.9195</td><td>9.75</td><td class="second-val">0.6737</td><td class="second-val">2.83</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td>0.3267</td><td>0.2935</td><td class="best-val">21.98</td><td>0.8759</td><td class="second-val">12.97</td><td>0.6420</td><td>3.17</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td class="second-val">0.3324</td><td class="second-val">0.2939</td><td>21.93</td><td class="best-val">0.9935</td><td>12.91</td><td class="best-val">0.7024</td><td class="best-val">2.33</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">
+              <strong>Bold</strong> and <span class="second-val">underline</span> denote the best and second-best 4-step student within each backbone block (teachers serve as full-step references and are excluded from ranking). RINFD achieves the best average rank on SDXL (2.17) and FLUX.1-dev (2.33) and the highest GenEval on both flow backbones without an adversarial critic.
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: FLUX.1-dev Only -->
+        <div id="panel-flux" class="tab-panel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table">
+                <thead>
+                  <tr><th>Method (FLUX.1-dev)</th><th>NFE &darr;</th><th>CLIP &uarr;</th><th>HPSv2 &uarr;</th><th>PickScore &uarr;</th><th>ImageReward &uarr;</th><th>CFM &uarr;</th><th>GenEval &uarr;</th><th>Avg. Rank &darr;</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-teacher"><td>FLUX.1-dev (Teacher)</td><td>50</td><td>0.3264</td><td>0.2937</td><td>22.02</td><td>0.9245</td><td>12.90</td><td>0.6658</td><td>&ndash;</td></tr>
+                  <tr><td>FLUX.1-schnell</td><td>4</td><td class="best-val">0.3328</td><td>0.2886</td><td>21.39</td><td>0.6952</td><td>12.83</td><td>0.6436</td><td>4.33</td></tr>
+                  <tr><td>Hyper-FLUX</td><td>4</td><td>0.3262</td><td>0.2886</td><td>21.95</td><td class="second-val">0.9240</td><td>12.92</td><td>0.6699</td><td>3.50</td></tr>
+                  <tr><td>FLUX-Turbo-Alpha</td><td>4</td><td>0.3264</td><td>0.2843</td><td>21.85</td><td>0.8553</td><td class="best-val">13.08</td><td>0.6162</td><td>4.67</td></tr>
+                  <tr><td>SwD-FLUX</td><td>4</td><td>0.3275</td><td class="best-val">0.2940</td><td class="second-val">21.96</td><td>0.9195</td><td>9.75</td><td class="second-val">0.6737</td><td class="second-val">2.83</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td>0.3267</td><td>0.2935</td><td class="best-val">21.98</td><td>0.8759</td><td class="second-val">12.97</td><td>0.6420</td><td>3.17</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td class="second-val">0.3324</td><td class="second-val">0.2939</td><td>21.93</td><td class="best-val">0.9935</td><td>12.91</td><td class="best-val">0.7024</td><td class="best-val">2.33</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">On FLUX.1-dev, RINFD leads all 4-step methods on ImageReward (0.9935) and GenEval (0.7024, surpassing even the 50-step teacher's 0.6658), while avoiding SwD-FLUX's color fidelity collapse (CFM 12.91 vs. 9.75).</div>
+          </div>
+        </div>
+
+        <!-- Panel 3: SD3.5 Large Only -->
+        <div id="panel-sd35" class="tab-panel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table">
+                <thead>
+                  <tr><th>Method (SD 3.5 Large)</th><th>NFE &darr;</th><th>CLIP &uarr;</th><th>HPSv2 &uarr;</th><th>PickScore &uarr;</th><th>ImageReward &uarr;</th><th>CFM &uarr;</th><th>GenEval &uarr;</th><th>Avg. Rank &darr;</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-teacher"><td>SD 3.5 Large (Teacher)</td><td>80</td><td>0.3334</td><td>0.2901</td><td>21.71</td><td>0.9408</td><td>13.13</td><td>0.7069</td><td>&ndash;</td></tr>
+                  <tr><td>SD 3.5 Turbo</td><td>4</td><td>0.3284</td><td>0.2826</td><td>21.57</td><td>0.7748</td><td class="second-val">13.14</td><td>0.6845</td><td>3.67</td></tr>
+                  <tr><td>SwD-SD 3.5</td><td>4</td><td class="best-val">0.3348</td><td class="second-val">0.2911</td><td class="best-val">21.78</td><td class="best-val">1.0235</td><td>13.06</td><td class="second-val">0.7215</td><td class="best-val">1.67</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td class="second-val">0.3329</td><td class="best-val">0.2927</td><td>21.69</td><td>0.9671</td><td>12.86</td><td>0.6988</td><td>2.67</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td>0.3318</td><td>0.2900</td><td class="second-val">21.73</td><td class="second-val">0.9951</td><td class="best-val">13.16</td><td class="best-val">0.7336</td><td class="second-val">2.00</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">On SD 3.5 Large, RINFD achieves the highest color fidelity (CFM 13.16) and compositional accuracy (GenEval 0.7336), outperforming SenseFlow (Avg. Rank 2.00 vs. 2.67).</div>
+          </div>
+        </div>
+
+        <!-- Panel 4: SDXL Only -->
+        <div id="panel-sdxl" class="tab-panel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table">
+                <thead>
+                  <tr><th>Method (SDXL)</th><th>NFE &darr;</th><th>CLIP &uarr;</th><th>HPSv2 &uarr;</th><th>PickScore &uarr;</th><th>ImageReward &uarr;</th><th>CFM &uarr;</th><th>GenEval &uarr;</th><th>Avg. Rank &darr;</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-teacher"><td>SDXL (Teacher)</td><td>80</td><td>0.3398</td><td>0.2822</td><td>21.10</td><td>0.2858</td><td>13.03</td><td>0.5362</td><td>&ndash;</td></tr>
+                  <tr><td>LCM-SDXL</td><td>4</td><td>0.3308</td><td>0.2730</td><td>20.84</td><td>0.1052</td><td class="best-val">13.23</td><td>0.5002</td><td>6.17</td></tr>
+                  <tr><td>Flash-SDXL</td><td>4</td><td>0.3236</td><td>0.2724</td><td>20.86</td><td>0.0856</td><td>13.08</td><td>0.4702</td><td>7.17</td></tr>
+                  <tr><td>SDXL-Lightning</td><td>4</td><td>0.3314</td><td>0.2818</td><td>21.31</td><td>0.2284</td><td>12.91</td><td>0.5328</td><td>5.50</td></tr>
+                  <tr><td>Hyper-SDXL</td><td>4</td><td>0.3353</td><td class="second-val">0.2888</td><td>21.32</td><td>0.4367</td><td>12.72</td><td>0.5354</td><td>4.17</td></tr>
+                  <tr><td>DMD2-SDXL</td><td>4</td><td class="best-val">0.3412</td><td>0.2849</td><td>21.24</td><td>0.4533</td><td>12.34</td><td class="best-val">0.5839</td><td>3.50</td></tr>
+                  <tr><td>SwD-SDXL</td><td>4</td><td class="second-val">0.3398</td><td>0.2824</td><td class="second-val">21.41</td><td class="second-val">0.6116</td><td class="second-val">13.12</td><td>0.5650</td><td class="second-val">2.67</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td>0.3394</td><td>0.2848</td><td>21.23</td><td>0.1741</td><td>12.94</td><td>0.5463</td><td>4.67</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td>0.3334</td><td class="best-val">0.2924</td><td class="best-val">21.71</td><td class="best-val">0.6568</td><td>13.11</td><td class="second-val">0.5830</td><td class="best-val">2.17</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">On SDXL, RINFD leads all 4-step methods across all three human-preference metrics (HPSv2 0.2924, PickScore 21.71, ImageReward 0.6568), virtually matches adversarial DMD2 on GenEval (0.5830 vs. 0.5839) with much higher color fidelity (CFM 13.11 vs. 12.34), and attains the best overall rank (2.17).</div>
+          </div>
+        </div>
+
+        <!-- Panel 5: Per-Category GenEval Breakdown (Full Table 4) -->
+        <div id="panel-geneval" class="tab-panel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>NFE &darr;</th>
+                    <th>Overall &uarr;</th>
+                    <th>Single Obj. &uarr;</th>
+                    <th>Two Obj. &uarr;</th>
+                    <th>Counting &uarr;</th>
+                    <th>Colors &uarr;</th>
+                    <th>Position &uarr;</th>
+                    <th>Color Attr. &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="group-header"><td colspan="9">Stable Diffusion XL</td></tr>
+                  <tr class="is-teacher"><td>SDXL (Teacher)</td><td>80</td><td>0.5362</td><td>96.88%</td><td>70.96%</td><td>36.25%</td><td>85.64%</td><td>11.00%</td><td>21.00%</td></tr>
+                  <tr><td>LCM-SDXL</td><td>4</td><td>0.5002</td><td>99.38%</td><td>55.05%</td><td>37.81%</td><td>85.11%</td><td>7.25%</td><td>15.50%</td></tr>
+                  <tr><td>Flash-SDXL</td><td>4</td><td>0.4702</td><td>98.44%</td><td>50.00%</td><td>34.69%</td><td>79.52%</td><td>5.75%</td><td>13.75%</td></tr>
+                  <tr><td>SDXL-Lightning</td><td>4</td><td>0.5328</td><td>98.12%</td><td>60.86%</td><td>44.38%</td><td>84.04%</td><td>9.75%</td><td>22.50%</td></tr>
+                  <tr><td>Hyper-SDXL</td><td>4</td><td>0.5354</td><td>98.44%</td><td>65.15%</td><td>38.12%</td><td class="second-val">87.77%</td><td class="second-val">12.50%</td><td>19.25%</td></tr>
+                  <tr><td>DMD2-SDXL</td><td>4</td><td class="best-val">0.5839</td><td class="best-val">100.00%</td><td class="second-val">76.26%</td><td class="second-val">50.31%</td><td>87.50%</td><td>9.75%</td><td class="best-val">26.50%</td></tr>
+                  <tr><td>SwD-SDXL</td><td>4</td><td>0.5650</td><td>99.06%</td><td>72.73%</td><td class="best-val">52.50%</td><td>82.98%</td><td>10.25%</td><td>21.50%</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td>0.5463</td><td>99.38%</td><td>69.95%</td><td>41.56%</td><td>85.90%</td><td>6.75%</td><td>24.25%</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td class="second-val">0.5830</td><td class="second-val">99.69%</td><td class="best-val">78.79%</td><td>45.00%</td><td class="best-val">88.30%</td><td class="best-val">12.75%</td><td class="second-val">25.25%</td></tr>
+
+                  <tr class="group-header"><td colspan="9">Stable Diffusion 3.5 Large</td></tr>
+                  <tr class="is-teacher"><td>SD 3.5 Large (Teacher)</td><td>80</td><td>0.7069</td><td>98.75%</td><td>90.66%</td><td>72.19%</td><td>79.79%</td><td>24.75%</td><td>58.00%</td></tr>
+                  <tr><td>SD 3.5 Large Turbo</td><td>4</td><td>0.6845</td><td>99.06%</td><td>88.13%</td><td class="second-val">67.81%</td><td>77.93%</td><td>22.50%</td><td>55.25%</td></tr>
+                  <tr><td>SwD-SD 3.5</td><td>4</td><td class="second-val">0.7215</td><td>99.06%</td><td class="best-val">93.94%</td><td class="best-val">69.69%</td><td class="second-val">82.71%</td><td class="second-val">27.00%</td><td class="second-val">60.50%</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td>0.6988</td><td class="best-val">99.69%</td><td>92.68%</td><td>65.00%</td><td>82.18%</td><td>22.25%</td><td>57.50%</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td class="best-val">0.7336</td><td class="second-val">99.38%</td><td class="second-val">93.69%</td><td>67.50%</td><td class="best-val">85.11%</td><td class="best-val">28.00%</td><td class="best-val">66.50%</td></tr>
+
+                  <tr class="group-header"><td colspan="9">FLUX.1-dev</td></tr>
+                  <tr class="is-teacher"><td>FLUX.1-dev (Teacher)</td><td>50</td><td>0.6658</td><td>98.12%</td><td>81.31%</td><td>71.56%</td><td>78.46%</td><td>22.50%</td><td>47.50%</td></tr>
+                  <tr><td>FLUX.1-schnell</td><td>4</td><td>0.6436</td><td class="best-val">100.00%</td><td class="second-val">84.85%</td><td>57.50%</td><td class="second-val">79.79%</td><td>20.00%</td><td>44.00%</td></tr>
+                  <tr><td>Hyper-FLUX</td><td>4</td><td>0.6699</td><td>99.38%</td><td>79.55%</td><td>75.94%</td><td>76.60%</td><td>20.75%</td><td>49.75%</td></tr>
+                  <tr><td>FLUX-Turbo-Alpha</td><td>4</td><td>0.6162</td><td>98.44%</td><td>72.98%</td><td>67.81%</td><td>75.27%</td><td>20.50%</td><td>34.75%</td></tr>
+                  <tr><td>SwD-FLUX</td><td>4</td><td class="second-val">0.6737</td><td class="second-val">99.69%</td><td class="second-val">84.85%</td><td>52.81%</td><td class="best-val">81.12%</td><td class="best-val">28.75%</td><td class="best-val">57.00%</td></tr>
+                  <tr><td>SenseFlow</td><td>4</td><td>0.6420</td><td>99.06%</td><td>71.21%</td><td class="best-val">80.00%</td><td>77.93%</td><td>16.50%</td><td>40.50%</td></tr>
+                  <tr class="is-ours"><td>RINFD (Ours)</td><td>4</td><td class="best-val">0.7024</td><td class="second-val">99.69%</td><td class="best-val">87.63%</td><td class="second-val">78.44%</td><td>77.93%</td><td class="second-val">25.25%</td><td class="second-val">52.50%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">Per-category GenEval pass rates (%). On SDXL, RINFD leads all 4-step students on Two-Object (78.79%), Colors (88.30%), and Position (12.75%), and lifts Counting to 45.00% (+8.75% over the 80-step teacher). On both flow backbones, RINFD attains the highest overall GenEval (0.7336 and 0.7024).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. ABLATIONS & SUPER-ADDITIVE SYNERGY ==================== -->
+  <section class="section-block">
+    <div class="container is-wide">
+      <h2 class="section-title">Ablation Studies &amp; Super-Additive Synergy</h2>
+      <p class="section-lead">
+        Controlled experiments on SDXL and FLUX.1-dev verify the division of labor between instance-level T2D restoration and distribution-level FD-SWD alignment.
+      </p>
+
+      <!-- 3-Column Division-of-Labor Summary Cards -->
+      <div class="synergy-grid">
+        <div class="synergy-card">
+          <span class="method-badge">T2D Alone</span>
+          <h4>Conditional Alignment &amp; Layout</h4>
+          <p>Lifts SDXL CLIP (<code>0.3297 &rarr; 0.3357</code>) and GenEval (<code>0.5717 &rarr; 0.5798</code>), restoring prompt-paired object binding and spatial structure without adversarial critics.</p>
+        </div>
+        <div class="synergy-card">
+          <span class="method-badge is-teal">FD-SWD Alone</span>
+          <h4>Marginal Aesthetics &amp; Color</h4>
+          <p>Lifts SDXL ImageReward (<code>0.4273 &rarr; 0.6042</code>) and CFM (<code>13.01 &rarr; 13.08</code>), anchoring global color balance and high-frequency detail variance left unconstrained by T2D.</p>
+        </div>
+        <div class="synergy-card is-accent">
+          <span class="method-badge is-blue">Full RINFD</span>
+          <h4>Super-Additive Synergy</h4>
+          <p>Reaches GenEval <code>0.5830</code> (<code>+0.0113</code> over Base, exceeding the sum of standalone gains) and ImageReward <code>0.6568</code>, strictly beating all FD-SWD-only sweeps (\(\lambda_S \in \{0.125, 0.25, 0.50\}\)).</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" data-tabs="ablation-panels">
+        <button type="button" class="tab-btn is-active" data-target="abl-sdxl">SDXL Component &amp; Bridge Ablations (Table 2)</button>
+        <button type="button" class="tab-btn" data-target="abl-flux">FLUX.1-dev Component Ablation (Table 5)</button>
+        <button type="button" class="tab-btn" data-target="abl-config">Implementation &amp; Protocol (Table 3)</button>
+      </div>
+
+      <div id="ablation-panels" style="margin-bottom: 2.25rem;">
+        <!-- Ablation Panel 1: SDXL Table 2 (Default Active) -->
+        <div id="abl-sdxl" class="tab-panel is-active">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>NFE</th>
+                    <th>CLIP &uarr;</th>
+                    <th>HPSv2 &uarr;</th>
+                    <th>PickScore &uarr;</th>
+                    <th>ImageReward &uarr;</th>
+                    <th>CFM &uarr;</th>
+                    <th>GenEval &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="group-header"><td colspan="8">Component ablation</td></tr>
+                  <tr><td>Base (DMD + ISG)</td><td>4</td><td>0.3297</td><td>0.2800</td><td>21.27</td><td>0.4273</td><td>13.01</td><td>0.5717</td></tr>
+                  <tr><td>Base + Plain-SWD</td><td>4</td><td>0.3326</td><td class="best-val">0.2934</td><td>21.43</td><td>0.5386</td><td>12.96</td><td>0.5642</td></tr>
+                  <tr><td>Base + FD-SWD (\(\lambda_S = 0.25\))</td><td>4</td><td>0.3333</td><td class="second-val">0.2931</td><td class="second-val">21.68</td><td class="second-val">0.6042</td><td>13.08</td><td>0.5732</td></tr>
+                  <tr><td>Base + T2D (\(\lambda_T = 0.25\))</td><td>4</td><td class="second-val">0.3357</td><td>0.2914</td><td>21.54</td><td>0.5110</td><td>12.89</td><td class="second-val">0.5798</td></tr>
+                  <tr class="is-ours"><td>Full: Base + T2D + FD-SWD (\(\lambda_S = 0.25,\; \lambda_T = 0.25\))</td><td>4</td><td>0.3334</td><td>0.2924</td><td class="best-val">21.71</td><td class="best-val">0.6568</td><td class="second-val">13.11</td><td class="best-val">0.5830</td></tr>
+
+                  <tr class="group-header"><td colspan="8">FD-SWD weight-scaling control (without T2D)</td></tr>
+                  <tr><td>Base + FD-SWD (\(\lambda_S = 0.125\))</td><td>4</td><td>0.3347</td><td>0.2897</td><td>21.33</td><td>0.5272</td><td class="best-val">13.16</td><td>0.5586</td></tr>
+                  <tr><td>Base + FD-SWD (\(\lambda_S = 0.50\))</td><td>4</td><td class="best-val">0.3410</td><td>0.2883</td><td>21.49</td><td>0.5985</td><td>13.01</td><td>0.5729</td></tr>
+
+                  <tr class="group-header"><td colspan="8">Bridge-sampling control (\(a = 0\), reconstruction-only)</td></tr>
+                  <tr><td>Base + T2D (\(a = 0\))</td><td>4</td><td>0.3333</td><td>0.2823</td><td>21.29</td><td>0.4726</td><td>13.07</td><td>0.5401</td></tr>
+                  <tr><td>Base + T2D (\(a = 0\)) + FD-SWD</td><td>4</td><td>0.3351</td><td>0.2916</td><td>21.31</td><td>0.3163</td><td>13.07</td><td>0.5451</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">
+              Frequency decomposition outperforms plain patch SWD; Full exceeds every tested FD-SWD-only weight on PickScore, ImageReward, and GenEval; and bridge sampling with remaining zero-DC targets substantially outperforms reconstruction-only (\(a=0\)) training.
+            </div>
+          </div>
+        </div>
+
+        <!-- Ablation Panel 2: FLUX.1-dev Table 5 -->
+        <div id="abl-flux" class="tab-panel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>FLUX.1-dev Variant</th>
+                    <th>NFE</th>
+                    <th>CLIP &uarr;</th>
+                    <th>HPSv2 &uarr;</th>
+                    <th>PickScore &uarr;</th>
+                    <th>ImageReward &uarr;</th>
+                    <th>CFM &uarr;</th>
+                    <th>GenEval &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Base (DMD + ISG)</td><td>4</td><td class="best-val">0.3357</td><td>0.2890</td><td>21.41</td><td>0.8128</td><td>12.36</td><td>0.6731</td></tr>
+                  <tr><td>Base + FD-SWD</td><td>4</td><td>0.3320</td><td>0.2907</td><td class="second-val">21.87</td><td class="second-val">0.9562</td><td class="second-val">12.91</td><td class="second-val">0.7010</td></tr>
+                  <tr><td>Base + T2D</td><td>4</td><td>0.3296</td><td class="second-val">0.2926</td><td class="second-val">21.87</td><td>0.8809</td><td class="best-val">12.99</td><td>0.6797</td></tr>
+                  <tr class="is-ours"><td>Full (\(\lambda_S = 0.4,\; \lambda_T = 0.5\))</td><td>4</td><td class="second-val">0.3324</td><td class="best-val">0.2939</td><td class="best-val">21.93</td><td class="best-val">0.9935</td><td class="second-val">12.91</td><td class="best-val">0.7024</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">
+              On FLUX.1-dev, FD-SWD provides larger standalone gains on ImageReward (0.8128 &rarr; 0.9562) and GenEval (0.6731 &rarr; 0.7010), while T2D achieves higher standalone HPSv2 (0.2926) and CFM (12.99). Combining both outperforms either standalone channel on four metrics simultaneously (HPSv2, PickScore, ImageReward, GenEval).
+            </div>
+          </div>
+        </div>
+
+        <!-- Ablation Panel 3: Implementation & Protocol (Table 3) -->
+        <div id="abl-config" class="tab-panel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic-table is-config">
+                <thead>
+                  <tr>
+                    <th>Quantity</th>
+                    <th style="text-align:left;">Reported Setting</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>T2D source and query timesteps</td><td>uniform integers in \([20, 500]\)</td></tr>
+                  <tr><td>DMD timesteps</td><td>uniform integers in \([20, 980]\)</td></tr>
+                  <tr><td>T2D teacher &amp; adapter guidance</td><td>matched conditional guidance \(w_0 = 1\)</td></tr>
+                  <tr><td>T2D regression target</td><td>remaining zero-DC displacement \((1 - a)\operatorname{ZeroDC}(\boldsymbol{z}_r - \boldsymbol{z}_T)\)</td></tr>
+                  <tr><td>Clamped-SNR weight range \([c_{\min}, c_{\max}]\)</td><td>\([0.2, 5.0]\) (population-normalized to unit mean)</td></tr>
+                  <tr><td>Bridge coordinate \(a\)</td><td>\((1 - p)\,\mathcal{U}[0, 1] + \frac{p}{2}\delta_0 + \frac{p}{2}\delta_1,\; p = 0.5\)</td></tr>
+                  <tr><td>Student step scaling \(\gamma(t_k)\)</td><td>\(\gamma_0\,\phi(t_k)/\bar{\phi}\) (clean-signal ratio, unit mean; relative RMS trust cap)</td></tr>
+                  <tr><td>T2D weight warmup \(U\)</td><td>\(300\) completed correction-adapter updates</td></tr>
+                  <tr><td>FD-SWD patch sizes / scale weights</td><td>\((8, 4)\) / \((1.0, 0.3)\)</td></tr>
+                  <tr><td>FD-SWD low / mid / high band weights</td><td>\(0.5\) / \(0.7\) / \(1.0\)</td></tr>
+                  <tr><td>FD-SWD number of projections</td><td>\(1024\)</td></tr>
+                  <tr><td>Post-burn-in tail merge</td><td>function-space LoRA average over \([B/3, B]\) (\(K = 5\) on SDXL)</td></tr>
+                  <tr><td>\(\lambda_D\) (DMD)</td><td>\(1.0\) for all backbones</td></tr>
+                  <tr><td>\(\lambda_I\) (ISG)</td><td>\(0.2\) (SDXL); \(1.0\) (SD3.5 Large, FLUX.1-dev)</td></tr>
+                  <tr><td>\(\lambda_T\) (T2D)</td><td>\(0.25\) (SDXL); \(0.5\) (SD3.5 Large, FLUX.1-dev)</td></tr>
+                  <tr><td>\(\lambda_S\) (FD-SWD)</td><td>\(0.25\) (SDXL); \(0.4\) (SD3.5 Large, FLUX.1-dev)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-note">
+              All backbones train rank-64 LoRA adapters (effective batch size 8, TTUR = 5) with AdamW (\(\beta_1 = 0.9, \beta_2 = 0.999\)). Refiner-update budgets \(B\): 4.5k (SDXL, 900 generator updates), 27k (SD3.5 Large), and 12k (FLUX.1-dev).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Static SDXL Qualitative Ablation Showcase -->
+      <div class="ablation-figure-card">
+        <img src="static/images/fig3_sdxl_ablation.png" alt="Qualitative component ablation on SDXL" data-zoomable loading="lazy">
+        <div class="carousel-caption">
+          <span class="slide-tag">SDXL Qualitative Ablation</span>
+          All variants share identical prompts and random seeds. Combining instance-level T2D restoration and distribution-level FD-SWD alignment yields the strongest prompt adherence, lighting, and visual polish compared with standalone modules or reconstruction-only (\(a=0\)) training.
+        </div>
+        <div class="zoom-hint">Click figure to inspect at full resolution</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. BIBTEX ==================== -->
+  <section id="BibTeX" class="section-block is-compact">
+    <div class="container">
+      <h2 class="section-title" style="text-align:left; font-size:1.55rem; margin-bottom:1rem;">BibTeX</h2>
+      <div class="bibtex-box">
+        <button type="button" id="copy-bibtex-btn" class="copy-btn" aria-label="Copy BibTeX">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy</span>
+        </button>
+<pre><code id="bibtex-code">@article{xie2026rinfd,
+  title   = {No Critic, Real Data: Reference-Informed Few-Step Diffusion Distillation},
+  author  = {Xie, Yiwei and Bare, Bahetiyaer and Feng, Wansen},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 9. FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p style="margin:0;">
+        This page was built following the design of the
+        <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>
+        adopted from <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a>.
+        Licensed under a <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Zoom Lightbox -->
+  <div id="image-lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close preview">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script src="static/js/index.js"></script>
+</body>
+</html>
