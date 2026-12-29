@@ -3,7 +3,7 @@
 # No Critic, Real Data: Reference-Informed Few-Step Diffusion Distillation
 
 [![Paper](https://img.shields.io/badge/Paper-arXiv-red)](https://arxiv.org/abs/XXXX.XXXXX)
-[![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://yiweixie.github.io/RINFD/)
+[![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://vivocameraresearch.github.io/RINFD/)
 [![Hugging Face Models](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow)](https://huggingface.co/INF01/RINFD)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
@@ -57,7 +57,7 @@ Few-step distillation accelerates diffusion and flow sampling, yet teacher match
 ## 📁 Project Structure
 
 ```text
-fewstepdistillation/
+RINFD/
 ├── assets/                  # Framework & qualitative comparison figures
 ├── Train/                   # Training & 4-step inference
 │   ├── configs/             # YAML configs (SDXL, SD3.5 Large, FLUX.1-dev)
@@ -84,8 +84,8 @@ Pretrained 4-step RINFD LoRA checkpoints (`ckpt_model_swa5.pth`) are hosted on [
 
 ```bash
 # Clone the repository
-git clone https://github.com/YiweiXie/fewstepdistillation.git
-cd fewstepdistillation
+git clone https://github.com/vivoCameraResearch/RINFD.git
+cd RINFD
 
 # Create conda environment
 conda create -n rinfd python=3.10
