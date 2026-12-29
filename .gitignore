@@ -44,4 +44,3 @@ datasets/
 
 # Local >100MB TSD-encrypted figure (replace with decrypted compressed image before public release)
 assets/Main_results.png
-!assets/.gitkeep
