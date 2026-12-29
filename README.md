@@ -112,7 +112,7 @@ Download the required datasets and organize them as follows:
 ```text
 datasets/
 ├── lmdb_dataset/
-│   ├── aion_500k_aesthetic/
+│   ├── laion_500k_aesthetic/
 │   ├── sdxl_vae_latents_laion_500k_lmdb/
 │   └── dataset.json
 └── coco2017/
