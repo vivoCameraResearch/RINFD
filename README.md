@@ -167,7 +167,7 @@ torchrun --nproc_per_node=4 scripts_sdxl/test_sdxl_rinfd.py \
     --geneval_metadata /path/to/geneval/prompts/evaluation_metadata.jsonl \
     --output_dir /path/to/Results/senseflow_img \
     --folder_name sdxl_rinfd \
-    --batch_size 8
+    --batch_size 4
 ```
 
 ### SD35 L
