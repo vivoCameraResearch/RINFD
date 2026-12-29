@@ -1,0 +1,75 @@
+# Reconstruction-only (a = 0, source_only: true) ablation variant of sdxl_rinfd_sota_t2d_only_2gpu.yaml
+# Auto-saved 5-node Polyak-Ruppert ergodic checkpoint: ckpt_model_swa5.pth ([6000, 9000, 12000, 15000, 18000]).
+paths:
+  pretrained_model: /path/to/stable-diffusion-xl-base-1.0
+  dataset: /path/to/lmdb_dataset/sdxl_vae_latents_laion_500k_lmdb/
+
+model:
+  num_denoising_step: 4
+
+optimizer:
+  beta1: 0.9
+  beta2: 0.999
+  eps: 1.0e-8
+  weight_decay: 0.00
+
+lr_scheduler:
+  target: senseflow.lr_scheduler.LambdaWarmUpConstantScheduler
+  params:
+    warm_up_steps: 500
+    lr_min: 1.0e-4
+    lr_max: 1.0e-4
+    lr_start: 1.0e-4
+    verbosity_interval: 200
+
+refiner_lr_scheduler:
+  target: senseflow.lr_scheduler.LambdaWarmUpConstantScheduler
+  params:
+    warm_up_steps: 500
+    lr_min: 1.0e-4
+    lr_max: 1.0e-4
+    lr_start: 1.0e-4
+    verbosity_interval: 200
+
+train:
+  iter_num: 18000
+  save_interval: 3000
+  seed: 71801
+  log_interval: 10
+  num_workers: 16
+
+dual_refiner:
+  dmd_weight: 1.0
+  rc_isg_weight: 0.2
+  gen_weight: 1.0
+  real_weight: 1.0
+  gradient_accumulation_steps: 4
+  generator_accumulation_steps: 4
+  t2d_flow:
+    weight: 0.25
+    scale: 4.0
+    warmup_updates: 300
+    min_timestep: 20
+    max_timestep: 500
+    source_only: true
+    anchor_probability: 0.5
+    bridge_noise_std: 0.0
+    max_dmd_ratio: 0.08
+    base_guidance: 1.0
+    residual_bridge_target: true
+    zero_dc: true
+    snr_balanced_rreal_loss: true
+    snr_weight_min: 0.2
+    snr_weight_max: 5.0
+    student_snr_modulation: true
+    save_final_swa: true
+    swa_num_nodes: 5
+  generator_swd:
+    weight: 0.0
+    num_projections: 1024
+    num_patches_sample: 0
+    patch_sizes: [8, 4]
+    patch_weights: [1.0, 0.3]
+    low_weight: 0.5
+    mid_weight: 0.7
+    high_weight: 1.0

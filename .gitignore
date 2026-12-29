@@ -1,0 +1,47 @@
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python bytecode & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.ipynb_checkpoints/
+.mypy_cache/
+.pytest_cache/
+
+# Virtual environments & logs
+.env
+.venv
+env/
+venv/
+*.log
+logs/
+log/
+lightning_logs/
+
+# Model checkpoints, weights, datasets & outputs
+*.ckpt
+*.pth
+*.pt
+*.bin
+*.safetensors
+ckpts/
+outputs/
+Results/
+datasets/
+
+# Local >100MB TSD-encrypted figure (replace with decrypted compressed image before public release)
+assets/Main_results.png
+!assets/.gitkeep
