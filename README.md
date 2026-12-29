@@ -23,8 +23,6 @@ Few-step distillation accelerates diffusion and flow sampling, yet teacher match
   <em><b>Overview of RINFD.</b> Built on teacher-guided DMD and ISG without an adversarial critic, RINFD grounds student clean predictions in real data across two complementary scopes: <b>(a)</b> T2D constructs matched-reference reconstruction–observation pairs and regresses remaining zero-DC displacements along noisy bridge queries, <b>(b)</b> transferring detached instance-level corrections to student predictions alongside online generator tracking, while <b>(c)</b> FD-SWD aligns multi-scale, frequency-sensitive endpoint patch statistics with real latents. Post-burn-in function-space LoRA tail merging consolidates the student into a single 4-step generator with zero inference overhead.</em>
 </p>
 
-> See [SOTA_MODIFICATIONS_AND_PIPELINE.md](SOTA_MODIFICATIONS_AND_PIPELINE.md) for detailed documentation of the matched-guidance Zero-DC T2D formulation, SNR weighting, and automatic 5-node Polyak–Ruppert ergodic checkpoint saving (`ckpt_model_swa5.pth`).
-
 ## 📋 Contents
 
 - [📖 Abstract](#-abstract)
@@ -53,28 +51,15 @@ Few-step distillation accelerates diffusion and flow sampling, yet teacher match
 
 ```text
 fewstepdistillation/
-├── assets/                                  # Framework diagram & 4-step qualitative comparisons
-│   ├── framework.png                        # Overview of RINFD (T2D + FD-SWD)
-│   ├── qualitative_flow.png                 # 4-NFE comparisons on SD3.5 Large & FLUX.1-dev
-│   ├── qualitative_sdxl.png                 # 4-NFE comparisons on SDXL
-│   ├── qualitative_sdxl_ablation.png        # Component ablation on SDXL (Base / T2D / FD-SWD / Ours)
-│   └── qualitative_flow_more.png            # Additional SD3.5 Large & FLUX.1-dev comparisons
-├── Train/                                   # Training & 4-step inference codebase
-│   ├── configs/{sdxl,SD35,FLUX}/            # 4-GPU, 2-GPU & ablation YAML configs
-│   ├── exp_{sdxl,sd35,flux}/                # Launch scripts & FLUX no-guidance converter
-│   ├── scripts_{sdxl,sd35,flux}/            # Unified 4-NFE inference (COCO-5K & GenEval)
-│   ├── senseflow/trainer/rinfd/             # SOTA RINFD trainers (auto-saves ckpt_model_swa5.pth)
-│   ├── torch_utils/                         # Distributed & custom CUDA utilities
-│   └── main_trainer_*_rinfd.py              # Training entrypoints for SDXL / SD3.5L / FLUX.1-dev
-├── Eval/                                    # Evaluation & T2D diagnostic suite
-│   ├── eval.py                              # COCO-5K evaluation (CLIP, HPSv2, PickScore, ImageReward)
-│   ├── eval_cfm.py                          # CFM perceptual color-fidelity evaluation
-│   ├── diag_t2d_heldout_bridge.py           # Held-out bridge displacement diagnostic
-│   ├── diag_t2d_student_query.py            # Student-query correction diagnostic
-│   └── {CFM,HPSv2,cleanfid}/                # Bundled metric toolkits
-├── SOTA_MODIFICATIONS_AND_PIPELINE.md       # Detailed SOTA algorithm & train/eval pipeline guide
-├── requirements.txt                         # Python dependencies (includes editable -e ./Train)
-├── LICENSE                                  # Apache-2.0 License
+├── assets/                  # Framework & qualitative comparison figures
+├── Train/                   # Training & 4-step inference
+│   ├── configs/             # YAML configs (SDXL, SD3.5 Large, FLUX.1-dev)
+│   ├── exp_{sdxl,sd35,flux}/# Distributed training launch scripts
+│   ├── scripts_*/           # 4-step inference scripts (COCO-5K & GenEval)
+│   └── senseflow/           # Core RINFD trainers, models, and datasets
+├── Eval/                    # Evaluation suite (COCO-5K, CFM, HPSv2)
+├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
@@ -121,9 +106,7 @@ datasets/
 
 ## 🏋 Training
 
-At the end of training, every trainer automatically computes and saves the exact 5-node function-space Polyak–Ruppert ergodic averaged Generator LoRA weights directly to **`<save_path>/ckpt_model_swa5.pth`** (as a lightweight block-concatenated rank-`320` LoRA adapter with matched `lora_alpha`, which fuses cleanly into a vanilla 4-NFE backbone during inference).
-
-> All commands below run from `Train/`. For 2-GPU training with equivalent global batch size 8 (`accum=4`), replace `4` with `2` and use the companion `*_2gpu.yaml` config (`sdxl_rinfd_2gpu.yaml`, `sd35_large_rinfd_2gpu.yaml`, `flux_rinfd_2gpu.yaml`).
+Run from `Train/`. Training automatically saves the final checkpoint to `<save_path>/ckpt_model_swa5.pth` (2-GPU and ablation configs are provided under `configs/`).
 
 ### SDXL
 
@@ -133,7 +116,6 @@ sh exp_sdxl/train_sdxl_rinfd.sh \
     configs/sdxl/sdxl_rinfd.yaml \
     /path/to/save/sdxl_rinfd
 ```
-*(4 GPUs: `9,000` iters, `save_interval=1500` → auto-merges `[3000, 4500, 6000, 7500, 9000]` into `ckpt_model_swa5.pth`. Ablation configs `sdxl_rinfd_t2d_only.yaml`, `sdxl_rinfd_a0.yaml`, and `sdxl_rinfd_a0_t2d_only.yaml` are provided alongside.)*
 
 ### SD35 L
 
@@ -143,7 +125,6 @@ sh exp_sd35/train_SD35_large_rinfd.sh \
     configs/SD35/sd35_large_rinfd.yaml \
     /path/to/save/sd35l_rinfd
 ```
-*(4 GPUs: `54,000` iters, `save_interval=3000` → auto-merges `[18000, 27000, 36000, 45000, 54000]` into `ckpt_model_swa5.pth`. Ablation config `sd35_large_rinfd_t2d_only.yaml` is provided alongside.)*
 
 ### FLUX.1 dev
 
@@ -153,11 +134,10 @@ sh exp_flux/train_flux_rinfd.sh \
     configs/FLUX/flux_rinfd.yaml \
     /path/to/save/flux_rinfd
 ```
-*(4 GPUs: `24,000` iters, `save_interval=2000` → auto-merges `[8000, 12000, 16000, 20000, 24000]` into `ckpt_model_swa5.pth`. Ablation config `flux_rinfd_t2d_only.yaml` is provided alongside.)*
 
 ## 🚀 Inference
 
-All three inference scripts auto-detect `lora_rank` and `lora_alpha` from `ckpt_model_swa5.pth` (or from any single `ckpt_model_<iter>.pth`), fuse the adapter into the base model in FP32, and support both single-GPU `python` and multi-GPU `torchrun --nproc_per_node=4`. You can also pass `--benchmark both` to generate `COCO-5K` and `GenEval` images in one run, or pass `--run_dir /path/to/save/...` to dynamically re-merge a custom checkpoint window (`--iters` / `--tail_start_fraction`).
+Run from `Train/` to generate `COCO-5K` and `GenEval` benchmarks (`--benchmark coco5k | geneval | both`).
 
 ### SDXL
 
