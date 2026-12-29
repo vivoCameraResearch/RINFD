@@ -3,7 +3,7 @@
 # No Critic, Real Data: Reference-Informed Few-Step Diffusion Distillation
 
 [![Paper](https://img.shields.io/badge/Paper-arXiv-red)](https://arxiv.org/abs/XXXX.XXXXX)
-[![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://your-project-page.github.io/)
+[![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://yiweixie.github.io/RINFD/)
 [![Hugging Face Models](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow)](https://huggingface.co/INF01/RINFD)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
