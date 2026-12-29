@@ -4,6 +4,7 @@
 
 [![Paper](https://img.shields.io/badge/Paper-arXiv-red)](https://arxiv.org/abs/XXXX.XXXXX)
 [![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://your-project-page.github.io/)
+[![Hugging Face Models](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow)](https://huggingface.co/INF01/RINFD)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
 **Yiwei Xie**¹, **Bahetiyaer Bare**², **Wansen Feng**²
@@ -25,27 +26,33 @@ Few-step distillation accelerates diffusion and flow sampling, yet teacher match
 
 ## 📋 Contents
 
-- [📖 Abstract](#-abstract)
-- [📁 Project Structure](#-project-structure)
-- [🛠 Installation](#-installation)
-- [📦 Data Preparation](#-data-preparation)
-- [🏋 Training](#-training)
-  - [SDXL](#sdxl)
-  - [SD35 L](#sd35-l)
-  - [FLUX.1 dev](#flux1-dev)
-- [🚀 Inference](#-inference)
-  - [SDXL](#sdxl-1)
-  - [SD35 L](#sd35-l-1)
-  - [FLUX.1 dev](#flux1-dev-1)
-- [📊 Evaluation](#-evaluation)
-  - [COCO-5K](#coco-5k)
-  - [GenEval Benchmark](#geneval-benchmark)
-  - [CFM Evaluation](#cfm-evaluation)
-- [📈 Results](#-results)
-  - [Qualitative Comparisons](#qualitative-comparisons)
-  - [Quantitative Comparisons](#quantitative-comparisons)
-- [📝 Citation](#-citation)
-- [📄 License & 🙏 Acknowledgements](#-license---acknowledgements)
+- [No Critic, Real Data: Reference-Informed Few-Step Diffusion Distillation](#no-critic-real-data-reference-informed-few-step-diffusion-distillation)
+  - [📖 Abstract](#-abstract)
+  - [📋 Contents](#-contents)
+  - [📁 Project Structure](#-project-structure)
+  - [🤗 Pretrained Models](#-pretrained-models)
+  - [🛠 Installation](#-installation)
+  - [📦 Data Preparation](#-data-preparation)
+  - [🏋 Training](#-training)
+    - [SDXL](#sdxl)
+    - [SD35 L](#sd35-l)
+    - [FLUX.1 dev](#flux1-dev)
+  - [🚀 Inference](#-inference)
+    - [SDXL](#sdxl-1)
+    - [SD35 L](#sd35-l-1)
+    - [FLUX.1 dev](#flux1-dev-1)
+  - [📊 Evaluation](#-evaluation)
+    - [COCO-5K](#coco-5k)
+    - [GenEval Benchmark](#geneval-benchmark)
+    - [CFM Evaluation](#cfm-evaluation)
+  - [📈 Results](#-results)
+    - [Qualitative Comparisons](#qualitative-comparisons)
+    - [Quantitative Comparisons](#quantitative-comparisons)
+      - [Stable Diffusion XL](#stable-diffusion-xl)
+      - [Stable Diffusion 3.5 Large](#stable-diffusion-35-large)
+      - [FLUX.1-dev](#flux1-dev-2)
+  - [📝 Citation](#-citation)
+  - [📄 License ＆ 🙏 Acknowledgements](#-license---acknowledgements)
 
 ## 📁 Project Structure
 
@@ -54,14 +61,24 @@ fewstepdistillation/
 ├── assets/                  # Framework & qualitative comparison figures
 ├── Train/                   # Training & 4-step inference
 │   ├── configs/             # YAML configs (SDXL, SD3.5 Large, FLUX.1-dev)
-│   ├── exp_{sdxl,sd35,flux}/# Distributed training launch scripts
+│   ├── exp_*/               # Distributed training launch scripts
 │   ├── scripts_*/           # 4-step inference scripts (COCO-5K & GenEval)
 │   └── senseflow/           # Core RINFD trainers, models, and datasets
-├── Eval/                    # Evaluation suite (COCO-5K, CFM, HPSv2)
+├── Eval/                    # Evaluation
 ├── requirements.txt
 ├── LICENSE
 └── README.md
 ```
+
+## 🤗 Pretrained Models
+
+Pretrained 4-step RINFD LoRA checkpoints (`ckpt_model_swa5.pth`) are hosted on [Hugging Face](https://huggingface.co/INF01/RINFD):
+
+| Model | Base Backbone | NFE | Checkpoint |
+|---|---|---|---|
+| **RINFD-SDXL** | [Stable Diffusion XL 1.0](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) | 4 | [🤗 `sdxl_rinfd`](https://huggingface.co/INF01/RINFD/tree/main/sdxl_rinfd) |
+| **RINFD-SD3.5-Large** | [Stable Diffusion 3.5 Large](https://huggingface.co/stabilityai/stable-diffusion-3.5-large) | 4 | [🤗 `sd35l_rinfd`](https://huggingface.co/INF01/RINFD/tree/main/sd35l_rinfd) |
+| **RINFD-FLUX.1-dev** | [FLUX.1-dev](https://huggingface.co/black-forest-labs/FLUX.1-dev) | 4 | [🤗 `flux_rinfd`](https://huggingface.co/INF01/RINFD/tree/main/flux_rinfd) |
 
 ## 🛠 Installation
 
@@ -95,7 +112,7 @@ Download the required datasets and organize them as follows:
 ```text
 datasets/
 ├── lmdb_dataset/
-│   ├── flux_sd3.5_laion_500k_aesthetic/
+│   ├── aion_500k_aesthetic/
 │   ├── sdxl_vae_latents_laion_500k_lmdb/
 │   └── dataset.json
 └── coco2017/
@@ -106,7 +123,7 @@ datasets/
 
 ## 🏋 Training
 
-Run from `Train/`. Training automatically saves the final checkpoint to `<save_path>/ckpt_model_swa5.pth` (2-GPU and ablation configs are provided under `configs/`).
+Run from `Train/`. Training automatically saves the final checkpoint to `<save_path>/ckpt_model_swa5.pth`.
 
 ### SDXL
 
@@ -198,7 +215,7 @@ torchrun --nproc_per_node=4 scripts_sdxl/test_sdxl_rinfd.py \
     --num_prompts 5000 \
     --output_dir /path/to/Results/senseflow_img \
     --folder_name sdxl_rinfd \
-    --batch_size 8
+    --batch_size 4
 ```
 
 **Step 2: Evaluate generated images**
@@ -219,7 +236,7 @@ python eval.py \
 
 ### GenEval Benchmark
 
-**Step 1: Generate GenEval images (`553` prompts × `4` samples = `2,212` PNGs + `metadata.jsonl`)**
+**Step 1: Generate GenEval images**
 
 Use `--benchmark geneval` (or `--benchmark both`) with any of the three inference scripts above:
 
@@ -267,7 +284,7 @@ python eval_cfm.py \
   <img src="assets/qualitative_flow.png" width="96%" alt="Qualitative comparisons on SD3.5 Large and FLUX.1-dev">
 </p>
 <p align="center">
-  <em><b>4-NFE qualitative comparisons on SD3.5 Large and FLUX.1-dev</b> across prompt adherence, global composition, color rendition, and local texture.</em>
+  <em><b>4-NFE qualitative comparisons on SD3.5 Large and FLUX.1-dev.</b></em>
 </p>
 
 <p align="center">
@@ -277,7 +294,7 @@ python eval_cfm.py \
   <em><b>4-NFE qualitative comparisons on SDXL</b> against the 80-step teacher, DMD2, SwD, and SenseFlow under shared prompts and seeds.</em>
 </p>
 
-<p align="center">
+<!-- <p align="center">
   <img src="assets/qualitative_sdxl_ablation.png" width="94%" alt="Qualitative component ablation on SDXL">
 </p>
 <p align="center">
@@ -290,7 +307,7 @@ python eval_cfm.py \
 <p align="center">
   <img src="assets/qualitative_flow_more.png" width="96%" alt="Additional qualitative comparisons on SD3.5 Large and FLUX.1-dev">
 </p>
-</details>
+</details> -->
 
 ### Quantitative Comparisons
 
@@ -302,21 +319,21 @@ python eval_cfm.py \
 | LCM-SDXL | 4 | 0.3308 | 0.2730 | 20.84 | 0.1052 | **13.23** | 0.5002 | 6.17 |
 | Flash-SDXL | 4 | 0.3236 | 0.2724 | 20.86 | 0.0856 | 13.08 | 0.4702 | 7.17 |
 | SDXL-Lightning | 4 | 0.3314 | 0.2818 | 21.31 | 0.2284 | 12.91 | 0.5328 | 5.50 |
-| Hyper-SDXL | 4 | 0.3353 | <u>0.2888</u> | 21.32 | 0.4367 | 12.72 | 0.5354 | 4.17 |
+| Hyper-SDXL | 4 | 0.3353 | <ins>0.2888</ins> | 21.32 | 0.4367 | 12.72 | 0.5354 | 4.17 |
 | DMD2-SDXL | 4 | **0.3412** | 0.2849 | 21.24 | 0.4533 | 12.34 | **0.5839** | 3.50 |
-| SwD-SDXL | 4 | <u>0.3398</u> | 0.2824 | <u>21.41</u> | <u>0.6116</u> | <u>13.12</u> | 0.5650 | <u>2.67</u> |
+| SwD-SDXL | 4 | <ins>0.3398</ins> | 0.2824 | <ins>21.41</ins> | <ins>0.6116</ins> | <ins>13.12</ins> | 0.5650 | <ins>2.67</ins> |
 | SenseFlow | 4 | 0.3394 | 0.2848 | 21.23 | 0.1741 | 12.94 | 0.5463 | 4.67 |
-| **RINFD** | 4 | 0.3334 | **0.2924** | **21.71** | **0.6568** | 13.11 | <u>0.5830</u> | **2.17** |
+| **RINFD** | 4 | 0.3334 | **0.2924** | **21.71** | **0.6568** | 13.11 | <ins>0.5830</ins> | **2.17** |
 
 #### Stable Diffusion 3.5 Large
 
 | Method | NFE | CLIP ↑ | HPSv2 ↑ | PickScore ↑ | ImageReward ↑ | CFM ↑ | GenEval ↑ | Avg. Rank ↓ |
 |---|---|---|---|---|---|---|---|---|
 | SD 3.5 | 80 | 0.3334 | 0.2901 | 21.71 | 0.9408 | 13.13 | 0.7069 | -- |
-| SD 3.5 Turbo | 4 | 0.3284 | 0.2826 | 21.57 | 0.7748 | <u>13.14</u> | 0.6845 | 3.67 |
-| SwD-SD 3.5 | 4 | **0.3348** | <u>0.2911</u> | **21.78** | **1.0235** | 13.06 | <u>0.7215</u> | **1.67** |
-| SenseFlow | 4 | <u>0.3329</u> | **0.2927** | 21.69 | 0.9671 | 12.86 | 0.6988 | 2.67 |
-| **RINFD** | 4 | 0.3318 | 0.2900 | <u>21.73</u> | <u>0.9951</u> | **13.16** | **0.7336** | <u>2.00</u> |
+| SD 3.5 Turbo | 4 | 0.3284 | 0.2826 | 21.57 | 0.7748 | <ins>13.14</ins> | 0.6845 | 3.67 |
+| SwD-SD 3.5 | 4 | **0.3348** | <ins>0.2911</ins> | **21.78** | **1.0235** | 13.06 | <ins>0.7215</ins> | **1.67** |
+| SenseFlow | 4 | <ins>0.3329</ins> | **0.2927** | 21.69 | 0.9671 | 12.86 | 0.6988 | 2.67 |
+| **RINFD** | 4 | 0.3318 | 0.2900 | <ins>21.73</ins> | <ins>0.9951</ins> | **13.16** | **0.7336** | <ins>2.00</ins> |
 
 #### FLUX.1-dev
 
@@ -324,13 +341,13 @@ python eval_cfm.py \
 |---|---|---|---|---|---|---|---|---|
 | FLUX.1-dev | 50 | 0.3264 | 0.2937 | 22.02 | 0.9245 | 12.90 | 0.6658 | -- |
 | FLUX.1-schnell | 4 | **0.3328** | 0.2886 | 21.39 | 0.6952 | 12.83 | 0.6436 | 4.33 |
-| Hyper-FLUX | 4 | 0.3262 | 0.2886 | 21.95 | <u>0.9240</u> | 12.92 | 0.6699 | 3.50 |
+| Hyper-FLUX | 4 | 0.3262 | 0.2886 | 21.95 | <ins>0.9240</ins> | 12.92 | 0.6699 | 3.50 |
 | FLUX-Turbo-Alpha | 4 | 0.3264 | 0.2843 | 21.85 | 0.8553 | **13.08** | 0.6162 | 4.67 |
-| SwD-FLUX | 4 | 0.3275 | **0.2940** | <u>21.96</u> | 0.9195 | 9.75 | <u>0.6737</u> | <u>2.83</u> |
-| SenseFlow | 4 | 0.3267 | 0.2935 | **21.98** | 0.8759 | <u>12.97</u> | 0.6420 | 3.17 |
-| **RINFD** | 4 | <u>0.3324</u> | <u>0.2939</u> | 21.93 | **0.9935** | 12.91 | **0.7024** | **2.33** |
+| SwD-FLUX | 4 | 0.3275 | **0.2940** | <ins>21.96</ins> | 0.9195 | 9.75 | <ins>0.6737</ins> | <ins>2.83</ins> |
+| SenseFlow | 4 | 0.3267 | 0.2935 | **21.98** | 0.8759 | <ins>12.97</ins> | 0.6420 | 3.17 |
+| **RINFD** | 4 | <ins>0.3324</ins> | <ins>0.2939</ins> | 21.93 | **0.9935** | 12.91 | **0.7024** | **2.33** |
 
-*Four-step comparisons on COCO-5K and GenEval. Teachers serve as references and are excluded from ranking. Avg. Rank averages competition ranks over all six metrics within each backbone block (ties receive the same rank). **Bold**/<u>Underline</u>: best/second-best four-step student per block.*
+*Four-step comparisons on COCO-5K and GenEval. Teachers serve as references and are excluded from ranking. Avg. Rank averages competition ranks over all six metrics within each backbone block (ties receive the same rank). **Bold**/<ins>Underline</ins>: best/second-best four-step student per block.*
 
 ## 📝 Citation
 
